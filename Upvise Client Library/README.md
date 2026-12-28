@@ -2,7 +2,7 @@
 
 The Upvise Client Library for .NET allows you to make direct HTTPS calls to the Upvise Cloud Database, from any client program. runnning on a desktop or server machine. You can query any application table, download and upload files to your Upvise account.
 
-**Current Version: v4.9**, released **March 30th, 2026**
+**Current Version: v5.1**, released **December 28th, 2026**
 
 [Programming guide & API Reference](https://www.upvise.com/dev/guide/webservice.htm)
 
@@ -14,6 +14,34 @@ Runtime Requirements:
 Needs full access right to local path **C:\ProgramData\Upvise**  or user **HOME** folder for local cache.
 
 Usage of the Upvise Client Library is suject to our [API Tems of Use](https://www.upvise.com/legal/apitermsofuse.htm)
+
+
+# Release notes v5.1
+## Fixes and improvements
+1. The local cache is now safe when several threads or processes use the same database.
+2. A program stopped while saving no longer makes later reads fail.
+3. `select` with a `where` is faster, and so is the first full sync of a table.
+4. After a failed `commitBatch`, later inserts, updates and deletes are sent correctly.
+5. `where` accepts values with an apostrophe (O''Brien) and column names in any case.
+6. Decimals in a `where` give the same result on every machine.
+7. `lastServerDate` is set after each `select` and `selectSince`.
+8. Null, true, false and `DateTime` values are sent correctly.
+9. `Job.getFiles` and `Job.getForms` find the files and forms linked to a job.
+10. `Form.toJson` keeps the link to the job or project.
+11. `Contact.fromJson` reads `note` and `webpage`.
+12. Changes to form templates are visible within 5 minutes, without a restart.
+
+### Changes in behaviour
+1. An incorrect `where` throws an error: `LIKE`, unknown column, text/number mismatch or unexpected text.
+2. Decimals in a `where` must use a point: `price>0.5`, not `price>0,5`.
+3. `Query.filename` no longer has quotes around the name.
+4. A null value does not clear a column. To clear a text column, send `""`.
+5. A failed batch is not kept: call `beginBatch` and add the records again.
+
+### How to upgrade
+1. Test your programs with 5.1, especially the `where` conditions.
+2. Stop all programs that use 4.9, then replace the DLL.
+3. The first read of each table is slower, because the whole table is downloaded once.
 
 # Release notes v4.9
 1. new optional **Query.useDriveCacheD = true** static property to use high speed D:\ local SSD drive for cache storage when deployed with Azure App Services
